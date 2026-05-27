@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WordFall | Söz Düşmə Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            font-family: 'Segoe UI', 'Poppins', 'Courier New', monospace;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-wrapper {
+            max-width: 1400px;
+            width: 100%;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .ad-panel {
+            width: 160px;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 28px;
+            padding: 20px 10px;
+            text-align: center;
+            color: #ffd966;
+            font-size: 0.75rem;
+            font-family: 'Segoe UI', sans-serif;
+            border: 1px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+            min-height: 550px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .ad-panel span {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 15px;
+        }
+
+        .game-container {
+            flex: 1;
+            min-width: 320px;
+            max-width: 950px;
+            background: rgba(30, 40, 50, 0.75);
+            backdrop-filter: blur(4px);
+            border-radius: 48px;
+            padding: 20px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 200, 100, 0.3);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f3b33d;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            font-size: 2.2rem;
+            background: #f3b33d;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #ffe6b0, #f3b33d);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text p {
+            font-size: 0.7rem;
+            color: #cbae76;
+            letter-spacing: 1px;
+        }
+
+        .word-count-badge {
+            background: #000000aa;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            color: #f3b33d;
+            font-weight: bold;
+        }
+
+        .info-panel {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            background: #000000aa;
+            backdrop-filter: blur(8px);
+            margin: 20px 0;
+            padding: 12px 20px;
+            border-radius: 60px;
+            color: #f7ecc7;
+            font-weight: bold;
+            gap: 12px;
+            border: 1px solid #f3b33d55;
+        }
+
+        .info-card {
+            background: #00000066;
+            padding: 6px 16px;
+            border-radius: 32px;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .health {
+            color: #ff8888;
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 28px;
+            box-shadow: 0 0 0 3px #f3b33d, 0 15px 30px black;
+            background: #0b1c1f;
+            cursor: pointer;
+            width: 100%;
+            height: auto;
+        }
+
+        .typing-area {
+            background: #00000077;
+            border-radius: 60px;
+            margin: 18px 0 12px;
+            padding: 8px 20px;
+            text-align: center;
+        }
+
+        .typing-indicator {
+            font-size: 1.2rem;
+            color: #f3b33d;
+            font-family: monospace;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .control-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            background: #2c3e50;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            font-family: 'Segoe UI', monospace;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary {
+            background: #e67e22;
+        }
+
+        .btn-primary.active {
+            background: #c0392b;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .language-bar {
+            display: flex;
+            gap: 8px;
+            background: #000000aa;
+            padding: 6px 15px;
+            border-radius: 50px;
+            align-items: center;
+        }
+
+        .lang-btn {
+            background: #1e2a36;
+            border: none;
+            color: #dddddd;
+            padding: 5px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.1s;
+        }
+
+        .lang-btn.active {
+            background: #f3b33d;
+            color: #1e2a2e;
+            box-shadow: 0 0 6px gold;
+        }
+
+        .mobile-keyboard {
+            display: none;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            margin-top: 20px;
+            background: #00000099;
+            padding: 12px;
+            border-radius: 40px;
+        }
+
+        .mobile-keyboard button {
+            background: #2c3e50;
+            border: none;
+            color: white;
+            padding: 12px 0;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .footer-ad {
+            text-align: center;
+            margin-top: 20px;
+            background: #00000088;
+            border-radius: 30px;
+            padding: 10px;
+            font-size: 0.7rem;
+            color: #cbae76;
+        }
+
+        @media (max-width: 800px) {
+            .ad-panel { display: none; }
+            .info-card { font-size: 0.7rem; padding: 4px 10px; }
+            .logo-text h1 { font-size: 1.3rem; }
+            .mobile-keyboard { display: grid; }
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #f39c12;
+            color: #2c3e50;
+            padding: 12px 24px;
+            border-radius: 40px;
+            font-weight: bold;
+            z-index: 200;
+            animation: slidein 0.3s ease;
+            font-family: monospace;
+        }
+
+        @keyframes slidein {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-wrapper">
+    <div class="ad-panel">
+        <span>📢</span>
+        <strong>REKLAM</strong><br>
+        SİZİN BANNERİNİZ<br><br>
+        📞 055 000 00 00<br>
+        ⭐ 50% ENDİRİM
+    </div>
+
+    <div class="game-container">
+        <div class="game-header">
+            <div class="logo-area">
+                <div class="logo-icon">🎯</div>
+                <div class="logo-text">
+                    <h1>WORD FALL</h1>
+                    <p>Söz düşmə oyunu | 4 dildə 500+ söz</p>
+                </div>
+            </div>
+            <div class="word-count-badge" id="wordCountBadge">📚 Yüklənir...</div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-card">🎯 LVL <span id="levelValue">1</span></div>
+            <div class="info-card">📊 <span id="progressValue">0</span>/<span id="needValue">3</span></div>
+            <div class="info-card">💯 XAL: <span id="scoreValue">0</span></div>
+            <div class="info-card">🔥 <span id="comboValue">0</span> (<span id="multiplier">1x</span>)</div>
+            <div class="info-card health">❤️ <span id="healthValue">3</span></div>
+            <div class="info-card">🏆 REKORD: <span id="highScoreValue">0</span></div>
+            <div class="info-card">🏅 LVL REKORD: <span id="levelRecordValue">0</span></div>
+            <div class="language-bar">
+                <span>🌐</span>
+                <button class="lang-btn active" data-lang="az">AZ</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="tr">TR</button>
+                <button class="lang-btn" data-lang="ru">RU</button>
+            </div>
+        </div>
+
+        <canvas id="gameCanvas" width="800" height="450"></canvas>
+
+        <div class="typing-area">
+            <div class="typing-indicator" id="typingIndicator">✏️ Sözü yaz və ENTER bas...</div>
+        </div>
+
+        <div class="control-bar">
+            <button id="audioToggleBtn" class="btn btn-primary">🔊 Səsi YANDIR</button>
+            <button id="pauseBtn" class="btn">⏸ DAYANDIR</button>
+            <button id="resumeBtn" class="btn">▶ BAŞLAT</button>
+            <button id="shareBtn" class="btn">📤 DƏVƏT ET</button>
+            <button id="statsBtn" class="btn">📊 STATİSTİKA</button>
+            <button id="leaderboardBtn" class="btn">🏆 LİDERLƏR</button>
+            <button id="achievementsBtn" class="btn">⭐ UĞURLAR</button>
+        </div>
+
+        <div class="mobile-keyboard" id="mobileKeyboard"></div>
+        <div class="footer-ad">
+            ⭐ REKLAM VƏSİTƏSİ ⭐ | Hər oyun bitəndə reklam göstərin | 📞 Reklam üçün 055 000 00 00
+        </div>
+    </div>
+
+    <div class="ad-panel">
+        <span>🚀</span>
+        <strong>REKLAM</strong><br>
+        SİZİN BURADA OLA BİLƏR<br><br>
+        📧 info@sayt.az<br>
+        🌟 1-Cİ YER
+    </div>
+</div>
+
+<script>
+(async function() {
+    // ========== SÖZ BAZASINI YÜKLƏ ==========
+    let wordsDB = null;
+    try {
+        const response = await fetch('words.json');
+        wordsDB = await response.json();
+        document.getElementById("wordCountBadge").innerHTML = `📚 ${wordsDB.az.length} söz yükləndi`;
+        showToast(`✅ ${wordsDB.az.length} söz yükləndi! Oynamağa hazırsınız.`);
+    } catch(e) {
+        console.error(e);
+        alert('Xəta: words.json faylı tapılmadı!');
+        return;
+    }
+    
+    let currentLang = "az";
+    let currentWords = [...wordsDB.az];
+    let lastWords = [];
+    
+    function getRandomWord() {
+        let available = currentWords.filter(w => !lastWords.includes(w));
+        let word;
+        if(available.length) word = available[Math.floor(Math.random() * available.length)];
+        else word = currentWords[Math.floor(Math.random() * currentWords.length)];
+        lastWords.push(word);
+        if(lastWords.length > 5) lastWords.shift();
+        return word;
+    }
+    
+    function changeLanguage(lang) {
+        currentLang = lang;
+        if(lang === 'az') currentWords = [...wordsDB.az];
+        else if(lang === 'en') currentWords = [...wordsDB.en];
+        else if(lang === 'tr') currentWords = [...wordsDB.tr];
+        else currentWords = [...wordsDB.ru];
+        lastWords = [];
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            if(btn.dataset.lang === lang) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        showToast(`🌐 Dil: ${lang.toUpperCase()} - ${currentWords.length} söz`);
+    }
+    
+    // ========== STATİSTİKA, UĞURLAR ==========
+    let stats = JSON.parse(localStorage.getItem("gameStats")) || { totalGames: 0, totalWords: 0, totalTime: 0, sessionStart: Date.now() };
+    let levelRecord = localStorage.getItem("levelRecord") || 1;
+    document.getElementById("levelRecordValue").innerHTML = levelRecord;
+    
+    let achievements = JSON.parse(localStorage.getItem("achievements")) || { combo10: false, words50: false, level10: false, perfect5: false };
+    
+    function showToast(msg) {
+        let toast = document.createElement("div");
+        toast.className = "toast-message";
+        toast.innerHTML = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+    
+    function checkAchievements() {
+        let unlocked = [];
+        if(combo >= 10 && !achievements.combo10) { achievements.combo10 = true; unlocked.push("🔥 10 COMBO!"); }
+        if(stats.totalWords >= 50 && !achievements.words50) { achievements.words50 = true; unlocked.push("📝 50 SÖZ!"); }
+        if(level >= 10 && !achievements.level10) { achievements.level10 = true; unlocked.push("🎯 LEVEL 10!"); }
+        if(correctWordsInCurrentLevel === requiredWords && combo >= 5 && !achievements.perfect5) { achievements.perfect5 = true; unlocked.push("⭐ PERFEKT LEVEL!"); }
+        localStorage.setItem("achievements", JSON.stringify(achievements));
+        for(let a of unlocked) showToast("🏆 " + a);
+    }
+    
+    // ========== SƏS ==========
+    let audioCtx = null, isAudioEnabled = false, bgmInterval = null, currentNote = 0;
+    const melody = [261.63, 293.66, 329.63, 261.63, 329.63, 293.66, 261.63, 196.00, 261.63, 329.63];
+    function initAudio() { if(!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } }
+    function playSound(type) {
+        if(!isAudioEnabled || !audioCtx) return;
+        try {
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            gain.gain.value = 0.2;
+            if(type === 'correct') { osc.frequency.value = 880; osc.type = 'sine'; }
+            else if(type === 'wrong') { osc.frequency.value = 220; osc.type = 'sawtooth'; }
+            else if(type === 'powerup') { osc.frequency.value = 1318.52; osc.type = 'triangle'; }
+            else if(type === 'levelup') { osc.frequency.value = 1046.50; osc.type = 'sine'; }
+            else if(type === 'gameover') { osc.frequency.value = 110; osc.type = 'square'; }
+            else return;
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.3);
+            osc.stop(audioCtx.currentTime + 0.25);
+        } catch(e) {}
+    }
+    function playMusicNote() {
+        if(!isAudioEnabled || !audioCtx) return;
+        try {
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.frequency.value = melody[currentNote % melody.length];
+            gain.gain.value = 0.05; osc.type = 'sine';
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.8);
+            osc.stop(audioCtx.currentTime + 0.8);
+            currentNote++;
+        } catch(e) {}
+    }
+    function startBGM() { if(isAudioEnabled) { if(bgmInterval) clearInterval(bgmInterval); bgmInterval = setInterval(() => playMusicNote(), 2000); } }
+    function stopBGM() { if(bgmInterval) clearInterval(bgmInterval); bgmInterval = null; }
+    function enableAudio() { initAudio(); isAudioEnabled = true; startBGM(); document.getElementById("audioToggleBtn").innerHTML = "🔇 Səsi SÖNDÜR"; document.getElementById("audioToggleBtn").classList.add("active"); showToast("🔊 Səs aktivdir!"); }
+    function disableAudio() { isAudioEnabled = false; stopBGM(); document.getElementById("audioToggleBtn").innerHTML = "🔊 Səsi YANDIR"; document.getElementById("audioToggleBtn").classList.remove("active"); }
+    function toggleAudio() { isAudioEnabled ? disableAudio() : enableAudio(); }
+    
+    // ========== OYUN MƏNTİQİ ==========
+    let activeWords = [], powerups = [];
+    let level = 1, score = 0, lives = 3, combo = 0, multiplier = 1;
+    let correctWordsInCurrentLevel = 0, requiredWords = 3;
+    let gameActive = true, paused = false, currentTheme = "day";
+    let spawnTimer = 0, spawnDelay = 80;
+    
+    // Canvas sərhədləri
+    const CANVAS_WIDTH = 800;
+    const CANVAS_HEIGHT = 450;
+    const WORD_PADDING = 15;  // sözlər arası məsafə
+    const EDGE_PADDING = 10;   // kənardan məsafə
+    
+    function getRequiredWordsForLevel(lvl) { return lvl === 1 ? 3 : lvl === 2 ? 4 : lvl === 3 ? 5 : lvl === 4 ? 6 : lvl === 5 ? 7 : lvl === 6 ? 8 : lvl === 7 ? 9 : lvl === 8 ? 10 : 10 + (lvl - 8); }
+    function getMaxWordLength(lvl) { return lvl <= 3 ? 5 : lvl <= 6 ? 7 : lvl <= 9 ? 9 : 12; }
+    function getSpeedMultiplier(lvl) { return lvl <= 3 ? 0.35 : lvl <= 6 ? 0.55 : lvl <= 9 ? 0.8 : 1.1; }
+    function getScoreMultiplier(lvl) { return lvl <= 3 ? 1 : lvl <= 6 ? 1.5 : lvl <= 9 ? 2 : 3; }
+    
+    // Sözün təxmini enini hesablayır (piksel olaraq)
+    function getWordWidth(word) {
+        ctx.font = `bold ${24 + (level % 3)}px monospace`;
+        return ctx.measureText(word).width + 20; // 20px əlavə padding
+    }
+    
+    // Yeni söz üçün uyğun X mövqeyi tap (toqquşma yoxlanışı ilə)
+    function findValidXPosition(word, yPos) {
+        const wordWidth = getWordWidth(word);
+        const maxAttempts = 50;
+        
+        for(let attempt = 0; attempt < maxAttempts; attempt++) {
+            // Sol və sağ kənar boşluqları nəzərə al
+            const minX = EDGE_PADDING;
+            const maxX = CANVAS_WIDTH - wordWidth - EDGE_PADDING;
+            
+            if(minX >= maxX) return EDGE_PADDING;
+            
+            const proposedX = minX + Math.random() * (maxX - minX);
+            let collision = false;
+            
+            // Mövcud sözlərlə toqquşma yoxlanışı
+            for(let existing of activeWords) {
+                const existingWidth = getWordWidth(existing.text);
+                if(Math.abs(existing.y - yPos) < 45) { // Eyni sıradakı sözlər
+                    if(proposedX < existing.x + existingWidth + WORD_PADDING &&
+                       proposedX + wordWidth > existing.x - WORD_PADDING) {
+                        collision = true;
+                        break;
+                    }
+                }
+            }
+            
+            if(!collision) return proposedX;
+        }
+        
+        // Heç bir yer tapılmadısa, random qaytar
+        return EDGE_PADDING + Math.random() * (CANVAS_WIDTH - wordWidth - EDGE_PADDING*2);
+    }
+    
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = CANVAS_WIDTH;
+    canvas.height = CANVAS_HEIGHT;
+    
+    const ui = {
+        levelSpan: document.getElementById("levelValue"), progressSpan: document.getElementById("progressValue"),
+        needSpan: document.getElementById("needValue"), scoreSpan: document.getElementById("scoreValue"),
+        healthSpan: document.getElementById("healthValue"), comboSpan: document.getElementById("comboValue"),
+        multiplierSpan: document.getElementById("multiplier"), highScoreSpan: document.getElementById("highScoreValue"),
+        typingIndicator: document.getElementById("typingIndicator")
+    };
+    
+    let highScore = localStorage.getItem("wordHighScore") || 0;
+    ui.highScoreSpan.innerText = highScore;
+    
+    function updateLeaderboard() {
+        let leaders = JSON.parse(localStorage.getItem("dailyLeaders")) || [];
+        leaders.push({score: Math.floor(score), date: new Date().toDateString(), level: level});
+        leaders = leaders.filter(l => l.date === new Date().toDateString()).sort((a,b)=>b.score - a.score).slice(0,5);
+        localStorage.setItem("dailyLeaders", JSON.stringify(leaders));
+    }
+    function showLeaderboard() {
+        let leaders = JSON.parse(localStorage.getItem("dailyLeaders")) || [];
+        if(!leaders.length) alert("🏆 Bugün lider yoxdur. Birinci ol!");
+        else { let msg = "🏆 GÜNLÜK LİDERLƏR:\n"; leaders.forEach((l,i)=> msg+=`${i+1}. ${l.score} xal (Lv.${l.level})\n`); alert(msg); }
+    }
+    function showStats() {
+        let avg = stats.totalGames ? (stats.totalWords/stats.totalGames).toFixed(1) : 0;
+        alert(`📊 STATİSTİKA:\n🎮 Oyun: ${stats.totalGames}\n📝 Sözlər: ${stats.totalWords}\n⏱️ Vaxt: ${Math.floor(stats.totalTime/60)} dəq\n📈 Ort. ${avg} söz/oyun\n🏅 Rekord level: ${levelRecord}`);
+    }
+    
+    function spawnPowerup() {
+        if(!gameActive || paused) return;
+        if(Math.random() < 0.003) {
+            let types = ['heart', 'double', 'slow'];
+            let type = types[Math.floor(Math.random()*3)];
+            let x = 50 + Math.random() * (CANVAS_WIDTH - 100);
+            if(x < EDGE_PADDING) x = EDGE_PADDING;
+            if(x > CANVAS_WIDTH - 60) x = CANVAS_WIDTH - 60;
+            powerups.push({ type, x: x, y: CANVAS_HEIGHT - 30, speed: -0.5 });
+        }
+    }
+    
+    function updatePowerups() { for(let i=0;i<powerups.length;i++) { powerups[i].y += powerups[i].speed; if(powerups[i].y+30<0) powerups.splice(i--,1); } }
+    function checkPowerupClick(mx, my) {
+        for(let i=0;i<powerups.length;i++) {
+            let p = powerups[i];
+            if(mx > p.x-25 && mx < p.x+25 && my > p.y-25 && my < p.y+25) {
+                if(p.type === 'heart') { lives = Math.min(5, lives+1); ui.healthSpan.innerText = lives; showToast("❤️ +1 can"); }
+                else if(p.type === 'double') { multiplier = 3; setTimeout(()=>{ if(multiplier===3) multiplier=1; },8000); showToast("2x XAL! 8 saniyə"); }
+                else if(p.type === 'slow') { let old = spawnDelay; spawnDelay = Math.min(120, spawnDelay+30); setTimeout(()=>{ spawnDelay=old; },6000); showToast("🐢 SÖZLƏR YAVAŞLADI"); }
+                playSound('powerup'); powerups.splice(i,1);
+                return true;
+            }
+        }
+        return false;
+    }
+    
+    function levelUp() {
+        playSound('levelup'); level++;
+        correctWordsInCurrentLevel = 0;
+        requiredWords = getRequiredWordsForLevel(level);
+        if(spawnDelay > 45) spawnDelay = Math.max(45, spawnDelay-3);
+        updateUI();
+        if(level > levelRecord) { levelRecord = level; localStorage.setItem("levelRecord", levelRecord); document.getElementById("levelRecordValue").innerText = levelRecord; showToast("🏅 YENİ LEVEL REKORDU! Lv."+level); }
+        checkAchievements();
+    }
+    
+    function trySpawnWord() {
+        if(!gameActive || paused) return;
+        if(activeWords.length >= 6) return;
+        if(spawnTimer <= 0) {
+            let word = getRandomWord();
+            let maxLen = getMaxWordLength(level);
+            if(word.length > maxLen) { let short = currentWords.filter(w=>w.length<=maxLen); if(short.length) word = short[Math.floor(Math.random()*short.length)]; }
+            let isBonus = Math.random() < 0.08;
+            let yPos = 25;
+            let validX = findValidXPosition(word, yPos);
+            let spd = 0.25 + Math.random()*0.3 + getSpeedMultiplier(level)*0.15;
+            activeWords.push({ text: word, x: validX, y: yPos, speed: spd, isBonus });
+            spawnTimer = spawnDelay;
+        } else spawnTimer--;
+    }
+    
+    function updateWords() {
+        if(paused) return;
+        for(let i=0;i<activeWords.length;i++) {
+            activeWords[i].y += activeWords[i].speed;
+            if(activeWords[i].y + 40 >= CANVAS_HEIGHT) resetGameFull();
+        }
+    }
+    
+    let typingBuffer = "";
+    document.addEventListener("keydown", (e) => {
+        if(!gameActive || paused) return;
+        if(e.key.length===1 && /[a-zA-Zəıöüçşğqwx]/i.test(e.key)) { typingBuffer += e.key.toLowerCase(); ui.typingIndicator.innerHTML = `✏️ ${typingBuffer} | ENTER`; }
+        else if(e.key === "Backspace") { typingBuffer = typingBuffer.slice(0,-1); ui.typingIndicator.innerHTML = typingBuffer ? `✏️ ${typingBuffer} | ENTER` : "✏️ Sözü yaz və ENTER bas..."; }
+        else if(e.key === "Enter" && typingBuffer) { checkWord(typingBuffer); typingBuffer = ""; ui.typingIndicator.innerHTML = "✏️ Sözü yaz və ENTER bas..."; }
+    });
+    
+    function checkWord(input) {
+        let idx = activeWords.findIndex(w => w.text.toLowerCase() === input);
+        if(idx !== -1) {
+            let w = activeWords[idx];
+            let earned = (10+level) * multiplier * getScoreMultiplier(level);
+            if(w.isBonus) earned *= 3;
+            score += earned;
+            playSound('correct');
+            activeWords.splice(idx,1);
+            combo++;
+            if(combo>=3) multiplier=2;
+            if(combo>=7) multiplier=3;
+            correctWordsInCurrentLevel++;
+            stats.totalWords++;
+            if(correctWordsInCurrentLevel >= requiredWords) levelUp();
+            updateUI();
+            checkAchievements();
+        } else { lives--; playSound('wrong'); combo=0; multiplier=1; updateUI(); if(lives<=0) resetGameFull(); }
+    }
+    
+    function updateUI() {
+        ui.levelSpan.innerText = level;
+        ui.progressSpan.innerText = correctWordsInCurrentLevel;
+        ui.needSpan.innerText = requiredWords;
+        ui.scoreSpan.innerText = Math.floor(score);
+        ui.healthSpan.innerText = lives;
+        ui.comboSpan.innerText = combo;
+        ui.multiplierSpan.innerText = `${multiplier}x`;
+        if(score > highScore) { highScore = Math.floor(score); localStorage.setItem("wordHighScore", highScore); ui.highScoreSpan.innerText = highScore; }
+    }
+    
+    function resetGameFull() {
+        if(!gameActive) return;
+        gameActive = false;
+        stats.totalGames++; stats.totalTime += Math.floor((Date.now()-stats.sessionStart)/1000);
+        localStorage.setItem("gameStats", JSON.stringify(stats));
+        updateLeaderboard();
+        playSound('gameover');
+        alert("⚠️ OYUN BİTDİ! ⚠️\n(Reklam göstərilir)\nYeni oyun başlayır.");
+        level = 1; score = 0; lives = 3; combo = 0; multiplier = 1; correctWordsInCurrentLevel = 0;
+        requiredWords = getRequiredWordsForLevel(1); gameActive = true; paused = false; activeWords = []; powerups = [];
+        spawnTimer = 0; spawnDelay = 80; updateUI(); stats.sessionStart = Date.now();
+        setTimeout(() => { if(gameActive && !paused) for(let i=0;i<3;i++) {
+            let word = getRandomWord();
+            let yPos = 25;
+            let validX = findValidXPosition(word, yPos);
+            activeWords.push({ text: word, x: validX, y: yPos, speed: 0.25+Math.random()*0.3, isBonus: false });
+        } }, 100);
+    }
+    
+    function pauseGame() { if(!gameActive) return; paused=true; stopBGM(); ui.typingIndicator.innerHTML = "⏸ OYUN DAYANDIRILDI"; }
+    function resumeGame() { if(!gameActive) return; paused=false; if(isAudioEnabled) startBGM(); ui.typingIndicator.innerHTML = "✏️ Sözü yaz və ENTER bas..."; }
+    
+    function draw() {
+        ctx.clearRect(0,0,CANVAS_WIDTH,CANVAS_HEIGHT);
+        let grad = ctx.createLinearGradient(0,0,0,CANVAS_HEIGHT);
+        if(level<=3) { grad.addColorStop(0,"#15232e"); grad.addColorStop(1,"#03101a"); }
+        else if(level<=7) { grad.addColorStop(0,"#4a2c2a"); grad.addColorStop(1,"#1a0f2e"); }
+        else { grad.addColorStop(0,"#0a0a2a"); grad.addColorStop(1,"#000010"); }
+        ctx.fillStyle = grad; ctx.fillRect(0,0,CANVAS_WIDTH,CANVAS_HEIGHT);
+        
+        // Təhlükə xətti
+        ctx.fillStyle = "#ff444466"; ctx.fillRect(0,CANVAS_HEIGHT-35,CANVAS_WIDTH,35);
+        ctx.fillStyle = "#ffaa66"; ctx.font = "bold 14px monospace";
+        ctx.fillText("⚠ AŞAĞI DƏYƏRSƏ OYUN BİTƏR", CANVAS_WIDTH-230, CANVAS_HEIGHT-12);
+        
+        // Sözləri çək
+        for(let w of activeWords) {
+            ctx.fillStyle = (w.isBonus ? "#ffd700" : "#f7eac5") + "dd";
+            ctx.shadowBlur = 6; 
+            ctx.font = `bold ${24 + (level % 3)}px monospace`;
+            ctx.fillText(w.text, w.x, w.y);
+            ctx.shadowBlur = 0;
+        }
+        
+        // Power-upları çək
+        for(let p of powerups) {
+            ctx.shadowBlur = 8;
+            if(p.type === 'heart') { ctx.fillStyle = "#ff3366"; ctx.font = "28px monospace"; ctx.fillText("❤️", p.x-12, p.y); }
+            else if(p.type === 'double') { ctx.fillStyle = "#ffaa00"; ctx.font = "24px monospace"; ctx.fillText("2x", p.x-10, p.y); }
+            else if(p.type === 'slow') { ctx.fillStyle = "#44aaff"; ctx.font = "26px monospace"; ctx.fillText("🐢", p.x-12, p.y); }
+            ctx.shadowBlur = 0;
+        }
+        
+        if(paused) { ctx.fillStyle = "#ffffffcc"; ctx.font = "bold 40px monospace"; ctx.fillText("⏸ DAYANDIRILDI", CANVAS_WIDTH/2-140, CANVAS_HEIGHT/2); }
+        
+        // Çərçivə xətti (sərhəd göstəricisi)
+        ctx.strokeStyle = "#f3b33d88";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(5, 5, CANVAS_WIDTH-10, CANVAS_HEIGHT-10);
+    }
+    
+    canvas.addEventListener("click", (e) => {
+        let rect = canvas.getBoundingClientRect();
+        let sx = CANVAS_WIDTH/rect.width, sy = CANVAS_HEIGHT/rect.height;
+        let mx = (e.clientX - rect.left) * sx, my = (e.clientY - rect.top) * sy;
+        checkPowerupClick(mx, my);
+    });
+    
+    function setupMobileKeyboard() {
+        let container = document.getElementById("mobileKeyboard");
+        let letters = "abcdefghijklmnopqrstuvwxyzəıöüçşğ".split("");
+        container.innerHTML = "";
+        letters.forEach(l => {
+            let btn = document.createElement("button");
+            btn.textContent = l;
+            btn.onclick = () => { typingBuffer += l; ui.typingIndicator.innerHTML = `✏️ ${typingBuffer} | ENTER`; };
+            container.appendChild(btn);
+        });
+        let bs = document.createElement("button"); bs.textContent = "⌫"; bs.onclick = () => { typingBuffer = typingBuffer.slice(0,-1); ui.typingIndicator.innerHTML = typingBuffer ? `✏️ ${typingBuffer} | ENTER` : "✏️ Sözü yaz və ENTER bas..."; }; container.appendChild(bs);
+        let ent = document.createElement("button"); ent.textContent = "⏎ ENTER"; ent.style.background="#f39c12"; ent.onclick = () => { if(typingBuffer) { checkWord(typingBuffer); typingBuffer = ""; ui.typingIndicator.innerHTML = "✏️ Sözü yaz və ENTER bas..."; } }; container.appendChild(ent);
+    }
+    
+    function shareGame() { navigator.clipboard.writeText("WordFall - Söz düşmə oyunu! 500+ söz, 4 dil. Oyna: wordfall.az"); alert("🔗 Link kopyalandı!"); }
+    
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.onclick = () => changeLanguage(btn.dataset.lang));
+    document.getElementById("audioToggleBtn").onclick = toggleAudio;
+    document.getElementById("pauseBtn").onclick = pauseGame;
+    document.getElementById("resumeBtn").onclick = resumeGame;
+    document.getElementById("shareBtn").onclick = shareGame;
+    document.getElementById("statsBtn").onclick = showStats;
+    document.getElementById("leaderboardBtn").onclick = showLeaderboard;
+    document.getElementById("achievementsBtn").onclick = () => {
+        let msg = "⭐ UĞURLAR:\n";
+        msg += achievements.combo10 ? "✅ 10 COMBO\n" : "❌ 10 COMBO\n";
+        msg += achievements.words50 ? "✅ 50 SÖZ\n" : "❌ 50 SÖZ\n";
+        msg += achievements.level10 ? "✅ LEVEL 10\n" : "❌ LEVEL 10\n";
+        msg += achievements.perfect5 ? "✅ PERFEKT LEVEL\n" : "❌ PERFEKT LEVEL\n";
+        alert(msg);
+    };
+    
+    function gameLoop() {
+        if(!gameActive) { draw(); requestAnimationFrame(gameLoop); return; }
+        if(!paused) { updateWords(); updatePowerups(); trySpawnWord(); spawnPowerup(); }
+        draw();
+        requestAnimationFrame(gameLoop);
+    }
+    
+    function init() {
+        setupMobileKeyboard();
+        requiredWords = getRequiredWordsForLevel(1);
+        for(let i=0;i<3;i++) {
+            let word = getRandomWord();
+            let yPos = 25 + i * 50;
+            let validX = findValidXPosition(word, yPos);
+            activeWords.push({ text: word, x: validX, y: yPos, speed: 0.25+Math.random()*0.3, isBonus: false });
+        }
+        gameLoop();
+    }
+    init();
+})();
+</script>
+</body>
+</html>
